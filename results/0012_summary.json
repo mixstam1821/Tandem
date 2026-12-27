@@ -1,0 +1,42 @@
+{
+ "region": "0012",
+ "stars": 10528,
+ "swap_controls": 21056,
+ "max_fap": 0.0003,
+ "expected_false": 3.1584,
+ "orbits": 426,
+ "in_esa_tables": 384,
+ "of_which_dr3_only": 2,
+ "period_agreement_with_esa": 0.9834254143646409,
+ "new": 42,
+ "new_grade_A": 19,
+ "triple_candidates": 23,
+ "injected_orbits_confirmed_joint": 0.4575480500093301,
+ "benchmark": {
+  "0.01": {
+   "astrometry only": 0.6478820675499161,
+   "velocities only": 0.3717111401380855,
+   "either": 0.7019966411643963,
+   "joint, plain threshold": 0.7044224668781489,
+   "learned, separate features": 0.7105803321515208,
+   "learned, joint features": 0.7217764508303788,
+   "gain over either, 95% interval": [
+    0.015114760216458294,
+    0.02519126702743049
+   ]
+  },
+  "0.001": {
+   "astrometry only": 0.6378055607389438,
+   "velocities only": 0.33905579399141633,
+   "either": 0.6863220750139951,
+   "joint, plain threshold": 0.6822168314984138,
+   "learned, separate features": 0.7016234372084345,
+   "learned, joint features": 0.7111401380854637,
+   "gain over either, 95% interval": [
+    0.01977980966598246,
+    0.02966971449897369
+   ]
+  }
+ },
+ "seconds": 63
+}

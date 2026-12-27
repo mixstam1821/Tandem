@@ -1,0 +1,25 @@
+[build-system]
+requires = ["maturin>=1.7"]
+build-backend = "maturin"
+
+[project]
+name = "tandem"
+version = "0.1.0"
+description = "Joint blind orbit search in Gaia DR4 epoch astrometry and epoch radial velocities"
+requires-python = ">=3.11"
+dependencies = ["numpy", "scipy", "pandas", "pyarrow", "astropy", "matplotlib", "scikit-learn"]
+
+[project.optional-dependencies]
+dev = ["pytest", "maturin"]
+
+[project.scripts]
+tandem = "tandem.cli:main"
+
+[tool.maturin]
+manifest-path = "rust/Cargo.toml"
+python-source = "python"
+module-name = "tandem._core"
+features = ["extension-module"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

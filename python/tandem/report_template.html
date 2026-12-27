@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Tandem orbit survey</title>
+<meta name="claude:search" content="An interactive astronomy report on hidden companions of stars found in Gaia DR4 data. Pick a star to see its orbit on the sky, its velocity curve and two periodograms that peak at the same period. Also shows how the search was tested. A dark, plum-toned science results page, orbit explorer and catalog.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1b1019;--deep:#120a11;--ink:#f6edf3;--dim:#bda9b7;--line:#46323f;--a:#338ced;--v:#e76624}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+section,header,footer{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+section>*,header>*,footer>*{max-width:1240px;margin-inline:auto}
+.deep{background:var(--deep)}
+h1{font-size:clamp(32px,4.6vw,52px);line-height:1.05;margin:0 auto 16px;text-wrap:balance}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.15;margin:0 auto 10px}
+h3{font-size:16px;margin:0 0 4px}
+p{max-width:68ch;margin:0 0 14px}section>p,header>p{margin-inline:auto;max-width:1240px}section>p>span,header>p>span{display:block;max-width:68ch}
+.dim,small{color:var(--dim)}small{font-size:14px}
+.ex{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:28px;margin-top:22px}
+svg{display:block;width:100%;overflow:visible}svg text{fill:var(--dim);font:13px "Hanken Grotesk",system-ui,sans-serif}
+#sky{height:clamp(300px,42vw,500px)}#rvp{height:210px}#pga,#pgv{height:125px}
+label{display:block;font-weight:600;margin-bottom:6px}
+select{font:16px "Hanken Grotesk",system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--dim);border-radius:6px;min-height:44px;padding:0 12px;width:100%}
+select:focus-visible,tr:focus-visible{outline:3px solid var(--v);outline-offset:2px}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px 20px;margin:18px 0 0}
+dt{color:var(--dim);font-size:14px}dd{margin:0;font-size:20px;font-weight:600}
+.key i{display:inline-block;width:11px;height:11px;border-radius:50%;margin:0 6px 0 0}.key span{margin-right:18px}
+.figs{display:flex;flex-wrap:wrap;gap:18px 48px;margin-top:22px}.figs b{display:block;font-size:40px;line-height:1.1}
+.bar{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr);gap:4px 16px;align-items:center;margin:10px auto}
+.bar div{display:flex;align-items:center;gap:10px}.bar i{height:20px;border-radius:0 4px 4px 0;background:#8d7485}.bar.on i{background:var(--v)}.bar.on{font-weight:600}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px}
+#cmp{height:360px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--dim);font-weight:600;font-size:14px}
+th:first-child,td:first-child{text-align:left}tbody tr{cursor:pointer}tbody tr:hover,tr.sel{background:#33212e}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:#1b1019;padding:6px 10px;border-radius:6px;font-size:14px;display:none;z-index:9;max-width:240px}
+ul{padding-left:20px;max-width:1240px}li{max-width:76ch;margin-bottom:8px}
+@media(max-width:760px){.ex,.two{grid-template-columns:minmax(0,1fr)}.bar{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<header class="deep"><h1 id="ttl"></h1>
+<p><span id="lede"></span></p>
+<div class="ex"><div><h3>The star's orbit on the sky</h3><small>Milliarcseconds; the cross is the centre of mass. Each dot is the fitted position shifted by that measurement's error, since Gaia measures one direction at a time.</small><svg id="sky" role="img" aria-label="Orbit of the star on the sky"></svg></div>
+<div><label for="pick">Star (Gaia DR4 number)</label><select id="pick"></select>
+<dl id="facts"></dl>
+<h3 style="margin-top:20px">Velocity toward and away from us, folded on the period</h3><svg id="rvp" role="img" aria-label="Radial velocity against orbital phase"></svg></div></div>
+<h3 style="margin-top:26px">Two independent instruments, one period</h3>
+<p class="key"><span><i style="background:var(--a)"></i>Position on the sky</span><span><i style="background:var(--v)"></i>Velocity</span><span class="dim">Height: evidence for a circular orbit at each trial period. Dashed line: the joint solution.</span></p>
+<svg id="pga" role="img" aria-label="Astrometric periodogram"></svg><svg id="pgv" role="img" aria-label="Velocity periodogram"></svg></header>
+<section><h2>What was searched</h2><p><span id="what"></span></p><div class="figs" id="figs"></div></section>
+<section class="deep"><h2>Does searching both together help?</h2><p><span id="helps"></span></p><div id="bars"></div><p style="margin-top:14px"><small id="barnote"></small></p></section>
+<section><div class="two"><div><h2>Known orbits come back</h2><p id="agree"></p></div><svg id="cmp" role="img" aria-label="Tandem period against ESA period"></svg></div></section>
+<section class="deep"><h2>The new, well-measured orbits</h2><p><span>Select a row to draw it above. “Light ratio” compares the orbit seen on the sky with the orbit seen in velocity: 1 means the companion adds no detectable light. Companion masses assume a rough mass for the visible star. The last column is the verdict of the published OpenOrbit code, run on the same positions without velocities.</span></p>
+<div class="scroll"><table id="tab"><thead><tr><th>Gaia DR4 number</th><th>Period (d)</th><th>Eccentricity</th><th>K (km/s)</th><th>Light ratio</th><th>Companion (M☉)</th><th>G mag</th><th>OpenOrbit code</th></tr></thead><tbody></tbody></table></div></section>
+<section><h2>What to be careful about</h2><ul id="care"></ul></section>
+<footer class="deep"><small>Data: ESA Gaia DR4 epoch astrometry (golden sample) and epoch radial velocities, processed by DPAC. The astrometric reduction follows El-Badry et al. 2026 (OpenOrbit, arXiv 2612.30798).</small></footer>
+<div id="tip"></div>
+<script>
+{const D=/*DATA*/null,$=i=>document.getElementById(i),S=D.summary,Y=D.systems,sum=k=>S.reduce((a,s)=>a+s[k],0),n=x=>x.toLocaleString('en-US'),pc=x=>(100*x).toFixed(1)+'%';
+const f=(x,d)=>x==null?'–':(+x).toFixed(d),P=p=>p<100?f(p,2):p<1000?f(p,1):f(p,0);
+$('ttl').textContent=`${D.counts.A} hidden companion candidates, each seen two ways`;
+$('lede').textContent=`Gaia measures both where a star is and how fast it moves toward us. Tandem searches the two records together for one shared orbit. In ${n(sum('stars'))} stars it found ${D.counts.new} orbits absent from the Gaia DR3 and DR4 orbit tables checked; ${D.counts.A} pass every quality cut and are shown here. The published OpenOrbit code, which uses positions only, rejects ${Y.filter(s=>s.oo!="accepts").length} of them.`;
+$('what').textContent=`Two patches of sky, searched with identical settings. Every star with at least 20 position epochs and 8 velocity epochs was searched blind for periods from 5 to 4,000 days.`;
+$('figs').innerHTML=[[n(sum('stars')),'stars searched'],[n(sum('swap_controls')),'swapped-star controls'],[n(sum('orbits')),'orbits supported by both records'],[f(sum('expected_false'),0),'false ones expected among them'],[n(sum('triple_candidates')),'possible triple systems']].map(a=>`<div><b>${a[0]}</b>${a[1]}</div>`).join('');
+const N=['astrometry only','velocities only','either','joint, plain threshold','learned, separate features','learned, joint features'],T=['Positions alone','Velocities alone','Either one alone','Joint, simple threshold','Learned score, no joint information','Learned score with joint information'];
+const inj=k=>S.reduce((a,s)=>a+s.benchmark['0.001'][k],0)/S.length,m=N.map(inj);
+$('helps').textContent=`Yes, modestly. Artificial orbits were added to real, quiet stars and searched for at a fixed false-alarm rate of 0.1%. Simply adding the two signals does ${m[3]>m[2]?'slightly better than':'no better than'} searching each alone. A learned score that also checks whether both orbits agree in orientation and size recovers ${pc(m[5])}, against ${pc(m[2])}.`;
+$('bars').innerHTML=N.map((k,i)=>`<div class="bar${i==5?' on':''}"><span>${T[i]}</span><div><i style="width:${m[i]*82}%"></i>${pc(m[i])}</div></div>`).join('');
+$('barnote').textContent='Share of injected orbits found with the right period (within 5%), averaged over the two sky patches. Many injected companions are too small for any method to find. Gain over “either one alone”, 95% interval: '+S.map(s=>{const g=s.benchmark['0.001']['gain over either, 95% interval'];return `${f(100*g[0],1)} to ${f(100*g[1],1)} points (patch ${s.region})`}).join('; ')+'.';
+$('agree').textContent=`${D.known.length} of the recovered orbits already have a period published in DR4, which the search never used. For those under 2,000 days, ${S.map(s=>pc(s.period_agreement_with_esa)+' (patch '+s.region+')').join(' and ')} agree within 5%. Longer periods exceed the length of the data and scatter more.`;
+$('care').innerHTML=['These are candidates. None has been confirmed with a telescope other than Gaia.',`About ${f(sum('expected_false'),0)} of all ${n(sum('orbits'))} joint detections should be chance matches. New orbits carry more of that risk than known ones.`,`“New” means absent from the DR3 two-body table and the DR4 orbit tables. No public download of the OpenOrbit catalog (4.1 million orbits) was found, and it probably contains the ${Y.filter(s=>s.oo=="accepts").length} stars its code accepts. SIMBAD was offline, so other literature is unchecked.`,'Swapped-star controls cannot catch an error that affects the positions and velocities of the same star together, such as light from a close neighbour.','A light ratio near 1 suggests a faint companion such as a white dwarf or a small star. It does not prove a compact object.','Possible triples are stars whose two records show different periods. Blended neighbours can look the same.'].map(x=>`<li>${x}</li>`).join('');
+const tip=$('tip'),hov=(el,t)=>{el.onpointermove=e=>{const s=t(e);if(!s)return tip.style.display='none';tip.textContent=s;tip.style.display='block';tip.style.left=Math.min(e.clientX+14,innerWidth-250)+'px';tip.style.top=e.clientY+16+'px'};el.onpointerleave=()=>tip.style.display='none'};
+const nice=(lo,hi,k=4)=>{const r=(hi-lo)/k,p=10**Math.floor(Math.log10(r)),s=[1,2,5,10].map(x=>x*p).find(x=>x>=r),o=[];for(let v=Math.ceil(lo/s)*s;v<=hi+1e-9;v+=s)o.push(+v.toFixed(6));return o};
+const ln=(x1,y1,x2,y2,c='var(--line)',o='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" ${o}/>`,tx=(x,y,t,a='middle')=>`<text x="${x}" y="${y}" text-anchor="${a}">${t}</text>`,dot=(x,y,c)=>`<circle cx="${x}" cy="${y}" r="4" fill="${c}" stroke="var(--deep)" stroke-width="1.5"/>`,pl=p=>'M'+p.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join('L');
+let cur=0;
+const draw=()=>{const s=Y[cur];if(!s)return;
+ {const e=$('sky'),w=e.clientWidth,h=e.clientHeight,ex=Math.max(...s.path[0].map(Math.abs),...s.path[1].map(Math.abs))*1.45,k=Math.min(w,h)/2/ex,X=v=>w/2-v*k,Q=v=>h/2-v*k;let o='';for(const v of nice(-ex,ex,4)){if(!v)continue;const t=Math.abs(v)<.1?v.toFixed(2):+v.toFixed(2);o+=ln(X(v),h/2-4,X(v),h/2+4,'var(--dim)')+tx(X(v),h/2+20,t)}
+ o+=ln(X(ex),h/2,X(-ex),h/2)+ln(w/2,Q(ex),w/2,Q(-ex))+tx(X(ex)+4,h/2-9,'East','start')+tx(w/2+8,Q(ex)+13,'North','start');
+ s.sky[0].forEach((a,i)=>{const b=s.sky[1][i];if(Math.hypot(a,b)<ex*1.02)o+=`<circle cx="${X(a)}" cy="${Q(b)}" r="3.5" fill="var(--a)" fill-opacity=".75"/>`});
+ o+=`<path d="${pl(s.path[0].map((a,i)=>[X(a),Q(s.path[1][i])]))}" fill="none" stroke="var(--ink)" stroke-width="2.5"/><path d="M${w/2-7},${h/2}h14M${w/2},${h/2-7}v14" stroke="var(--v)" stroke-width="3"/>`;e.innerHTML=o}
+ {const e=$('rvp'),w=e.clientWidth,h=e.clientHeight,l=44,b=h-26,mx=Math.max(...s.vc.map(Math.abs),...s.rv[1].map(Math.abs).sort((a,b)=>a-b).slice(0,-1))*1.15,X=p=>l+p*(w-l-8),Q=v=>8+(b-8)*(1-(v+mx)/2/mx);let o='';for(const v of nice(-mx,mx,4))o+=ln(l,Q(v),w-8,Q(v))+tx(l-8,Q(v)+4,v,'end');for(const p of[0,.25,.5,.75,1])o+=tx(X(p),h-6,p);
+ o+=`<path d="${pl(s.vc.map((v,i)=>[X(i/120),Q(v)]))}" fill="none" stroke="var(--ink)" stroke-width="2"/>`;s.rv[0].forEach((p,i)=>{const v=s.rv[1][i],d=s.rv[2][i];if(Math.abs(v)>mx)return;o+=ln(X(p),Q(Math.min(mx,v+d)),X(p),Q(Math.max(-mx,v-d)),'var(--v)','stroke-opacity=".6"')+dot(X(p),Q(v),'var(--v)')});e.innerHTML=o;
+ hov(e,ev=>{const r=e.getBoundingClientRect(),x=ev.clientX-r.left;let j=0,B=1e9;s.rv[0].forEach((p,i)=>{const d=Math.abs(X(p)-x);if(d<B){B=d;j=i}});return B<20?`Phase ${f(s.rv[0][j],2)}: ${f(s.rv[1][j],1)} ± ${f(s.rv[2][j],1)} km/s`:''})}
+ [['pga',1,'var(--a)'],['pgv',2,'var(--v)']].forEach(([id,q,c])=>{const e=$(id),w=e.clientWidth,h=e.clientHeight,l=44,b=h-24,mx=Math.max(...s.pg[q])*1.1,X=p=>l+Math.log(p/10)/Math.log(300)*(w-l-8),Q=v=>8+(b-8)*(1-v/mx);let o='';for(const v of nice(0,mx,2))o+=ln(l,Q(v),w-8,Q(v))+tx(l-8,Q(v)+4,v,'end');for(const p of[10,30,100,300,1000,3000])o+=tx(X(p),h-5,n(p)+(p==3000||p==10?' d':''),p==3000?'end':'middle');
+ if(s.period<3000)o+=ln(X(s.period),4,X(s.period),b,'var(--dim)','stroke-width="1.5" stroke-dasharray="6 4"');o+=`<path d="${pl(s.pg[0].map((p,i)=>[X(p),Q(s.pg[q][i])]))}" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round"/>`;e.innerHTML=o;
+ hov(e,ev=>{const x=ev.clientX-e.getBoundingClientRect().left;let j=0,B=1e9;s.pg[0].forEach((p,i)=>{const d=Math.abs(X(p)-x);if(d<B){B=d;j=i}});return `${P(s.pg[0][j])} days: evidence ${f(s.pg[q][j],0)}`})});
+ $('facts').innerHTML=[['Period',P(s.period)+' days'],['Eccentricity',f(s.e,2)],['Orbit size on sky',`${f(s.a0_mas,2)} ± ${f(s.a0_mas_err,2)} mas`],['Velocity swing K',`${f(s.K,1)} ± ${f(s.K_err,1)} km/s`],['Light ratio',`${f(s.darkness,2)} ± ${f(s.darkness_err,2)}`],['Companion',f(s.m2,2)+' M☉']].map(a=>`<div><dt>${a[0]}</dt><dd>${a[1]}</dd></div>`).join('');
+ $('pick').value=cur;document.querySelectorAll('#tab tbody tr').forEach((r,i)=>r.classList.toggle('sel',i==cur));
+ {const e=$('cmp'),w=e.clientWidth,h=e.clientHeight,l=52,b=h-44,L=v=>Math.log(v/5)/Math.log(1200),X=v=>l+L(v)*(w-l-10),Q=v=>b-L(v)*(b-10);let o='';for(const v of[10,100,1000])o+=ln(X(v),10,X(v),b)+ln(l,Q(v),w-10,Q(v))+tx(X(v),b+18,n(v))+tx(l-8,Q(v)+4,n(v),'end');o+=ln(X(5),Q(5),X(6000),Q(6000),'var(--dim)','stroke-width="1.5" stroke-dasharray="6 4"');for(const[p,q]of D.known)if(p>5&&p<6000&&q>5&&q<6000)o+=`<circle cx="${X(p)}" cy="${Q(q)}" r="4" fill="var(--a)" fill-opacity=".6"/>`;o+=tx((l+w)/2,h-6,'Period in DR4 tables (days)')+`<text transform="translate(12,${b/2}) rotate(-90)" text-anchor="middle">Tandem period (days)</text>`;e.innerHTML=o;
+ hov(e,ev=>{const r=e.getBoundingClientRect();let B=14,t='';for(const[p,q]of D.known){const d=Math.hypot(X(p)-ev.clientX+r.left,Q(q)-ev.clientY+r.top);if(d<B){B=d;t=`DR4: ${P(p)} d, Tandem: ${P(q)} d`}}return t})}};
+$('pick').innerHTML=Y.map((s,i)=>`<option value="${i}">${s.id} (${P(s.period)} days)</option>`).join('');
+$('tab').tBodies[0].innerHTML=Y.map((s,i)=>`<tr tabindex="0" data-i="${i}"><td>${s.id}</td><td>${P(s.period)}</td><td>${f(s.e,2)}</td><td>${f(s.K,1)}</td><td>${f(s.darkness,2)} ± ${f(s.darkness_err,2)}</td><td>${f(s.m2,2)}</td><td>${f(s.phot_g_mean_mag,1)}</td><td>${s.oo}</td></tr>`).join('');
+$('pick').onchange=e=>{cur=+e.target.value;draw()};
+const go=e=>{const r=e.target.closest('tbody tr');if(!r||(e.type=='keydown'&&e.key!='Enter'))return;cur=+r.dataset.i;draw();scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};$('tab').onclick=go;$('tab').onkeydown=go;
+const ro=new ResizeObserver(draw);ro.observe($('sky'));draw()}
+</script></body></html>
