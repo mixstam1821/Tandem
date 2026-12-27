@@ -4,6 +4,8 @@ A joint blind orbit search in **Gaia DR4** (released 2 December 2026). It looks 
 using two records of the same star at once: epoch astrometry (where it is) and epoch radial velocities (how fast it moves
 toward us). Rust does the searching; Python does the data handling, statistics, machine learning and report.
 
+Live report: https://mixstam1821.github.io/Tandem/
+
 ## Why
 
 The largest open DR4 orbit catalog, OpenOrbit (El-Badry et al. 2026, 4.1 million orbits), searches astrometry only and uses
